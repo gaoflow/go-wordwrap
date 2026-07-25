@@ -140,6 +140,39 @@ func TestWrapper(t *testing.T) {
 			"Test\n\ntext",
 			"Test text",
 		},
+		// When breaking words containing multi-byte UTF-8 characters
+		// Should break CJK (3-byte runes) words that exceed the limit.
+		// Regression: previously `atLimit := partBuf.Len() == limit` used an exact
+		// byte-length equality check, so multi-byte runes (2-4 bytes) jumped past the
+		// exact `limit` value and `atLimit` was never true, leaving long words unbroken.
+		{
+			10,
+			true,
+			"你好世界你好",
+			"你好世界\n你好",
+		},
+		// Should break 2-byte (accented Latin) words that exceed the limit.
+		{
+			5,
+			true,
+			"éééééééé",
+			"ééé\nééé\néé",
+		},
+		// ASCII controls (must remain unchanged by the multi-byte fix):
+		// Should break ASCII words exactly at the limit.
+		{
+			4,
+			true,
+			"abcdefgh",
+			"abcd\nefgh",
+		},
+		// Should break longer ASCII words into limit-sized pieces.
+		{
+			5,
+			true,
+			"abcdefghijklmnop",
+			"abcde\nfghij\nklmno\np",
+		},
 	}
 
 	for i, test := range tests {

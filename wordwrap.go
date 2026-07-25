@@ -97,7 +97,7 @@ func doBreakWords(words []string, limit int) []string {
 			var partBuf bytes.Buffer
 
 			for _, char := range word {
-				atLimit := partBuf.Len() == limit
+				atLimit := partBuf.Len() >= limit
 
 				if atLimit {
 					parts = append(parts, partBuf.String())
